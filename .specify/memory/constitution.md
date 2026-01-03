@@ -9,7 +9,7 @@ Redirect performance is critical: All redirects must complete in <200ms; Analyti
 ### II. Simplicity & Extensibility
 Start simple, extend as needed: MVP requires no authentication; Design for future features without over-engineering; Clear separation between core redirect and analytics features; Modular architecture allows independent feature development.
 
-### III. Modern UI/UX
+### III. Modern /UX
 User experience matters: Clean, modern, attractive interface using primary color #0F4C81; Responsive design works across all devices; Intuitive URL creation and analytics visualization; Accessibility compliance for inclusive usage.
 
 ### IV. Analytics Without Barriers
@@ -21,16 +21,20 @@ Designed for deployment: Container-friendly deployment; Stateless design for hor
 ## Development Standards
 
 ### Technology Stack
-- Backend framework to be determined (research phase)
-- Modern frontend framework for analytics dashboard
-- Fast, reliable database for URL mapping and analytics
-- CDN integration for global redirect performance
+- **Framework**: Next.js 14+ with App Router (full-stack)
+- **Language**: TypeScript 5.3+ 
+- **Database**: PostgreSQL 15+ for persistent data
+- **Cache**: Redis for high-performance caching
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Styling**: Tailwind CSS 3.4.4 with #0F4C81 primary color
+- **Deployment**: Docker containers with Compose
+- **Architecture**: Server Actions + API Routes pattern
 
 ### Quality Requirements
-- Unit test coverage >80% for core logic
-- Integration tests for redirect flows
 - Performance benchmarks for redirect latency
 - Security audit for URL validation and redirection
+- Code review for all features
+- Documentation for all APIs
 
 ### Performance Targets
 - Redirect p95 latency <200ms
