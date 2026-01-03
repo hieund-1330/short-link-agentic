@@ -1,0 +1,628 @@
+openapi: 3.0.3
+info:
+  title: Link Management API
+  description: API endpoints for link management functionality
+  version: 1.0.0
+  contact:
+    name: Short Link Agentic Project
+
+paths:
+  /api/links:
+    get:
+      summary: Get list of links
+      description: |
+        Retrieves a paginated list of all shortened URLs with their statistics.
+        Supports cursor-based pagination for efficient navigation through large datasets.
+      operationId: getLinks
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of links per page
+        - name: cursor
+          in: query
+          schema:
+            type: string
+          description: Cursor for pagination (from previous response)
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [createdAt, totalClicks, lastClickedAt, title]
+            default: createdAt
+          description: Field to sort by
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          description: Sort order
+        - name: active
+          in: query
+          schema:
+            type: boolean
+          description: Filter by active status
+      responses:
+        '200':
+          description: List of links retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkListResponse'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/links/search:
+    get:
+      summary: Search links
+      description: |
+        Searches for links by short code, original URL, or title.
+        Uses full-text search with relevance ranking.
+      operationId: searchLinks
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Search query
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          description: Maximum number of results
+        - name: cursor
+          in: query
+          schema:
+            type: string
+          description: Cursor for pagination
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkListResponse'
+        '400':
+          description: Invalid search query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/links/{shortCode}:
+    get:
+      summary: Get link details
+      description: |
+        Retrieves detailed information about a specific short URL
+        including analytics summary and activity history.
+      operationId: getLink
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9]{4,10}$'
+          description: The short code
+      responses:
+        '200':
+          description: Link details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkDetail'
+        '404':
+          description: Link not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update link
+      description: |
+        Updates link metadata such as title, description, and tags.
+        Does not allow changing the short code or original URL.
+      operationId: updateLink
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLinkRequest'
+      responses:
+        '200':
+          description: Link updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkDetail'
+        '404':
+          description: Link not found
+        '400':
+          description: Invalid update data
+
+    delete:
+      summary: Delete link
+      description: |
+        Soft deletes a link. The link will be scheduled for permanent
+        deletion after 24 hours. Can be recovered within this period.
+      operationId: deleteLink
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code
+      responses:
+        '200':
+          description: Link scheduled for deletion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '404':
+          description: Link not found
+        '410':
+          description: Link already deleted
+
+  /api/links/{shortCode}/restore:
+    post:
+      summary: Restore deleted link
+      description: |
+        Restores a soft-deleted link if within the 24-hour grace period.
+      operationId: restoreLink
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code
+      responses:
+        '200':
+          description: Link restored successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkDetail'
+        '404':
+          description: Link not found
+        '410':
+          description: Grace period expired
+
+  /api/links/{shortCode}/toggle:
+    post:
+      summary: Toggle link status
+      description: |
+        Activates or deactivates a link. Deactivated links will not
+        redirect but will retain their analytics data.
+      operationId: toggleLink
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+                  description: New active status
+      responses:
+        '200':
+          description: Link status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkDetail'
+
+  /api/links/{shortCode}/analytics:
+    get:
+      summary: Get link analytics summary
+      description: |
+        Retrieves analytics summary for a specific link including
+        click trends, device breakdown, and geographic distribution.
+      operationId: getLinkAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+          description: Time period for analytics
+      responses:
+        '200':
+          description: Analytics data retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkAnalytics'
+
+  /api/links/import:
+    post:
+      summary: Import links in bulk
+      description: |
+        Imports multiple URLs from CSV or JSON format.
+        Returns a job ID for tracking import progress.
+      operationId: importLinks
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV or JSON file
+                format:
+                  type: string
+                  enum: [csv, json]
+                  default: csv
+      responses:
+        '202':
+          description: Import job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+
+  /api/links/export:
+    get:
+      summary: Export links
+      description: |
+        Exports all links with their statistics to CSV format.
+      operationId: exportLinks
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, json]
+            default: csv
+          description: Export format
+        - name: includeAnalytics
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: Include analytics data
+      responses:
+        '200':
+          description: Export file
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              description: File download information
+              schema:
+                type: string
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred
+      required:
+        - error
+        - code
+        - timestamp
+
+    LinkSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Link ID
+        shortCode:
+          type: string
+          description: Short code
+        originalUrl:
+          type: string
+          format: uri
+          description: Original URL
+        title:
+          type: string
+          description: Link title
+        isActive:
+          type: boolean
+          description: Whether link is active
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation time
+        totalClicks:
+          type: integer
+          description: Total number of clicks
+        uniqueClicks:
+          type: integer
+          description: Number of unique clicks
+        lastClickedAt:
+          type: string
+          format: date-time
+          description: Last click time
+        activityStatus:
+          type: string
+          enum: [active, recent, inactive]
+          description: Activity level
+      required:
+        - id
+        - shortCode
+        - originalUrl
+        - createdAt
+        - totalClicks
+
+    LinkListResponse:
+      type: object
+      properties:
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkSummary'
+        nextCursor:
+          type: string
+          description: Cursor for next page
+        prevCursor:
+          type: string
+          description: Cursor for previous page
+        hasMore:
+          type: boolean
+          description: Whether more pages exist
+        total:
+          type: integer
+          description: Total number of links (approximate)
+      required:
+        - links
+        - hasMore
+
+    LinkDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        shortCode:
+          type: string
+        originalUrl:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+        totalClicks:
+          type: integer
+        uniqueClicks:
+          type: integer
+        lastClickedAt:
+          type: string
+          format: date-time
+        qrCode:
+          type: string
+          format: uri
+          description: QR code image URL
+        analytics:
+          $ref: '#/components/schemas/LinkAnalytics'
+        activity:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLog'
+      required:
+        - id
+        - shortCode
+        - originalUrl
+        - createdAt
+
+    UpdateLinkRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          description: Link title
+        description:
+          type: string
+          maxLength: 500
+          description: Link description
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 30
+          maxItems: 10
+          description: Link tags
+        expiresAt:
+          type: string
+          format: date-time
+          description: Expiration date
+
+    DeleteResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Confirmation message
+        scheduledFor:
+          type: string
+          format: date-time
+          description: When permanent deletion will occur
+        canRestore:
+          type: boolean
+          description: Whether link can be restored
+        restoreUntil:
+          type: string
+          format: date-time
+          description: Restore deadline
+
+    LinkAnalytics:
+      type: object
+      properties:
+        summary:
+          type: object
+          properties:
+            totalClicks:
+              type: integer
+            uniqueClicks:
+              type: integer
+            averageClicksPerDay:
+              type: number
+            peakDay:
+              type: string
+              format: date
+        timeSeries:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              clicks:
+                type: integer
+        deviceBreakdown:
+          type: object
+          properties:
+            mobile:
+              type: integer
+            desktop:
+              type: integer
+            tablet:
+              type: integer
+        topCountries:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              name:
+                type: string
+              clicks:
+                type: integer
+
+    ActivityLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+          enum: [created, updated, deleted, activated, deactivated]
+        oldValues:
+          type: object
+          description: Previous state
+        newValues:
+          type: object
+          description: New state
+        createdAt:
+          type: string
+          format: date-time
+        ipAddress:
+          type: string
+          description: IP address (partial)
+
+    ImportJob:
+      type: object
+      properties:
+        jobId:
+          type: string
+          format: uuid
+          description: Job identifier
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        totalRecords:
+          type: integer
+        processedRecords:
+          type: integer
+        failedRecords:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - {} # No authentication required for MVP
