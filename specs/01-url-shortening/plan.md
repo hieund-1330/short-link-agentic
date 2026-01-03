@@ -76,10 +76,6 @@ components/                   # React components
 prisma/
 ├── schema.prisma            # Database schema
 └── migrations/              # Generated migrations
-tests/
-├── unit/
-├── integration/
-└── e2e/
 docker/
 ├── Dockerfile
 ├── docker-compose.yml

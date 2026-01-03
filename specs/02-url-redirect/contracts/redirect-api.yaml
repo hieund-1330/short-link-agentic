@@ -1,0 +1,206 @@
+openapi: 3.0.3
+info:
+  title: URL Redirect API
+  description: API endpoints for URL redirect functionality
+  version: 1.0.0
+  contact:
+    name: Short Link Agentic Project
+
+paths:
+  /{shortCode}:
+    get:
+      summary: Redirect to original URL
+      description: |
+        Redirects from short URL to original URL.
+        This endpoint handles the core redirect functionality.
+      operationId: redirectUrl
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9]{4,10}$'
+          description: The short code to redirect
+      responses:
+        '301':
+          description: Permanent redirect to original URL
+          headers:
+            Location:
+              description: The original URL
+              schema:
+                type: string
+                format: uri
+            X-Redirect-Time:
+              description: Time taken to process redirect in milliseconds
+              schema:
+                type: integer
+        '404':
+          description: Short URL not found
+          content:
+            text/html:
+              schema:
+                type: string
+              example: |
+                <!DOCTYPE html>
+                <html>
+                  <head><title>Link Not Found</title></head>
+                  <body>
+                    <h1>Link not found</h1>
+                    <p>The short URL you requested does not exist.</p>
+                  </body>
+                </html>
+        '410':
+          description: Short URL has been disabled or expired
+          content:
+            text/html:
+              schema:
+                type: string
+              example: |
+                <!DOCTYPE html>
+                <html>
+                  <head><title>Link Expired</title></head>
+                  <body>
+                    <h1>Link no longer available</h1>
+                    <p>This short URL has been disabled or has expired.</p>
+                  </body>
+                </html>
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/redirect/stats/{shortCode}:
+    get:
+      summary: Get redirect statistics
+      description: |
+        Retrieves analytics statistics for a specific short URL.
+        This is an internal API for future analytics dashboard.
+      operationId: getRedirectStats
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code to get stats for
+      responses:
+        '200':
+          description: Statistics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RedirectStats'
+        '404':
+          description: Short URL not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred
+      required:
+        - error
+        - code
+        - timestamp
+
+    RedirectStats:
+      type: object
+      properties:
+        shortCode:
+          type: string
+          description: The short code
+        originalUrl:
+          type: string
+          format: uri
+          description: The original URL
+        totalClicks:
+          type: integer
+          description: Total number of clicks
+        uniqueClicks:
+          type: integer
+          description: Number of unique clicks
+        todayClicks:
+          type: integer
+          description: Clicks today
+        weekClicks:
+          type: integer
+          description: Clicks this week
+        monthClicks:
+          type: integer
+          description: Clicks this month
+        lastClickedAt:
+          type: string
+          format: date-time
+          description: Last click timestamp
+        createdAt:
+          type: string
+          format: date-time
+          description: When the URL was created
+      required:
+        - shortCode
+        - originalUrl
+        - totalClicks
+        - uniqueClicks
+
+    ClickLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Log entry ID
+        shortCode:
+          type: string
+          description: The short code
+        clickedAt:
+          type: string
+          format: date-time
+          description: When the click occurred
+        ipAddress:
+          type: string
+          description: IP address (hashed)
+        userAgent:
+          type: string
+          description: Browser user agent
+        country:
+          type: string
+          description: Country code (ISO 3166-1 alpha-2)
+        deviceType:
+          type: string
+          enum: [mobile, desktop, tablet, bot]
+          description: Device type
+        browser:
+          type: string
+          description: Browser name
+        os:
+          type: string
+          description: Operating system
+      required:
+        - id
+        - shortCode
+        - clickedAt
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
