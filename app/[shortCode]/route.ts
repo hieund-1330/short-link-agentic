@@ -28,12 +28,18 @@ export async function GET(
   
   try {
     // Extract IP for rate limiting
-    const ipAddress = metadataExtractor.extractIpAddress({
+    const userAgent = request.headers.get('user-agent') || 'unknown'
+    let ipAddress = metadataExtractor.extractIpAddress({
       'x-forwarded-for': request.headers.get('x-forwarded-for') || undefined,
       'x-real-ip': request.headers.get('x-real-ip') || undefined,
       'cf-connecting-ip': request.headers.get('cf-connecting-ip') || undefined,
       'x-client-ip': request.headers.get('x-client-ip') || undefined,
     })
+    
+    // For localhost development, use session ID instead of IP for better tracking
+    if (ipAddress === '127.0.0.1' || ipAddress === '::1') {
+      ipAddress = metadataExtractor.generateSessionId(userAgent)
+    }
     
     // Apply rate limiting (100 requests per minute per IP)
     const rateLimitResult = await cacheService.setRateLimit(
@@ -59,7 +65,6 @@ export async function GET(
       })
     }
     
-    const userAgent = request.headers.get('user-agent') || 'unknown'
     const referer = request.headers.get('referer')
     
     // Resolve the URL

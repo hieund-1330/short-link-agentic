@@ -134,6 +134,16 @@ export class MetadataExtractor {
   }
   
   /**
+   * Generate unique session ID for localhost testing
+   */
+  static generateSessionId(userAgent: string): string {
+    // Combine user agent with timestamp for better uniqueness on localhost
+    const timestamp = Date.now().toString(36)
+    const uaHash = userAgent.slice(0, 50).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()
+    return `${uaHash}_${timestamp}`
+  }
+
+  /**
    * Extract IP address from various headers
    */
   static extractIpAddress(headers: {
@@ -147,11 +157,11 @@ export class MetadataExtractor {
                headers['x-real-ip'] ||
                headers['cf-connecting-ip'] ||
                headers['x-client-ip'] ||
-               'unknown'
+               '127.0.0.1' // Default cho localhost development
     
     // Validate IP format
     if (ip === 'unknown' || !this.isValidIp(ip)) {
-      return 'unknown'
+      return '127.0.0.1'
     }
     
     return ip

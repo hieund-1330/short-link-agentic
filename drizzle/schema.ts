@@ -2,6 +2,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -93,3 +94,99 @@ export type ClickLog = typeof clickLog.$inferSelect
 export type NewClickLog = typeof clickLog.$inferInsert
 export type RedirectStats = typeof redirectStats.$inferSelect
 export type NewRedirectStats = typeof redirectStats.$inferInsert
+
+// DailyAnalytics materialized view for fast daily statistics
+export const dailyAnalytics = pgTable('daily_analytics', {
+  id: serial('id').primaryKey(),
+  shortCode: varchar('short_code', { length: 10 }).notNull(),
+  date: timestamp('date', { mode: 'date' }).notNull(),
+  
+  // Click metrics
+  totalClicks: integer('total_clicks').default(0).notNull(),
+  uniqueClicks: integer('unique_clicks').default(0).notNull(),
+  
+  // Device breakdown (stored as JSON)
+  deviceBreakdown: jsonb('device_breakdown').$type<{
+    mobile: number;
+    desktop: number;
+    tablet: number;
+    bot: number;
+  }>(),
+  
+  // Browser breakdown (top 5)
+  browserBreakdown: jsonb('browser_breakdown').$type<Record<string, number>>(),
+  
+  // Geographic breakdown (top 10 countries)
+  countryBreakdown: jsonb('country_breakdown').$type<Record<string, number>>(),
+  
+  // Hourly distribution (24 hours)
+  hourlyDistribution: jsonb('hourly_distribution').$type<number[]>(),
+  
+  // Referrer breakdown
+  referrerBreakdown: jsonb('referrer_breakdown').$type<Record<string, number>>(),
+  
+  // Timestamps
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => ({
+  shortCodeDateIdx: index('idx_daily_code_date').on(table.shortCode, table.date),
+  dateIdx: index('idx_daily_date').on(table.date),
+}))
+
+// HourlyAnalytics materialized view for real-time statistics
+export const hourlyAnalytics = pgTable('hourly_analytics', {
+  id: serial('id').primaryKey(),
+  shortCode: varchar('short_code', { length: 10 }).notNull(),
+  hour: timestamp('hour', { withTimezone: true }).notNull(),
+  
+  // Click metrics
+  totalClicks: integer('total_clicks').default(0).notNull(),
+  uniqueClicks: integer('unique_clicks').default(0).notNull(),
+  
+  // Real-time counters
+  activeUsers: integer('active_users').default(0).notNull(), // Users in last 5 minutes
+  
+  // Performance metrics
+  avgRedirectTime: integer('avg_redirect_time'), // Average in ms
+  
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (table) => ({
+  shortCodeHourIdx: index('idx_hourly_code_hour').on(table.shortCode, table.hour),
+  hourIdx: index('idx_hourly_hour').on(table.hour),
+}))
+
+// ExportJob table for tracking large export requests
+export const exportJob = pgTable('export_job', {
+  id: serial('id').primaryKey(),
+  shortCode: varchar('short_code', { length: 10 }).notNull(),
+  
+  // Export parameters
+  startDate: timestamp('start_date', { mode: 'date' }).notNull(),
+  endDate: timestamp('end_date', { mode: 'date' }).notNull(),
+  format: varchar('format', { length: 10 }).default('csv'),
+  
+  // Job status
+  status: varchar('status', { length: 20 }).default('pending'), // pending, processing, completed, failed
+  progress: integer('progress').default(0), // Percentage
+  
+  // Results
+  fileUrl: text('file_url'),
+  recordCount: integer('record_count').default(0),
+  
+  // Timestamps
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  completedAt: timestamp('completed_at'),
+  expiresAt: timestamp('expires_at'), // File expiration
+}, (table) => ({
+  shortCodeIdx: index('idx_export_short_code').on(table.shortCode),
+  statusIdx: index('idx_export_status').on(table.status),
+  createdAtIdx: index('idx_export_created').on(table.createdAt),
+}))
+
+// TypeScript types for new analytics tables
+export type DailyAnalytics = typeof dailyAnalytics.$inferSelect
+export type NewDailyAnalytics = typeof dailyAnalytics.$inferInsert
+export type HourlyAnalytics = typeof hourlyAnalytics.$inferSelect
+export type NewHourlyAnalytics = typeof hourlyAnalytics.$inferInsert
+export type ExportJob = typeof exportJob.$inferSelect
+export type NewExportJob = typeof exportJob.$inferInsert
