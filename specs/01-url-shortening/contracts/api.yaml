@@ -110,25 +110,59 @@ paths:
               schema:
                 type: object
                 properties:
+                  shortCode:
+                    type: string
+                    example: "abc123"
                   exists:
                     type: boolean
                     example: true
                   available:
                     type: boolean
                     example: false
-        '404':
-          description: Short code does not exist
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/health:
+    get:
+      summary: Health check endpoint
+      description: Check the health status of the service and its dependencies
+      operationId: healthCheck
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  exists:
-                    type: boolean
-                    example: false
-                  available:
-                    type: boolean
-                    example: true
+                $ref: '#/components/schemas/HealthResponse'
+              examples:
+                healthy:
+                  summary: Service is healthy
+                  value:
+                    status: "healthy"
+                    timestamp: "2024-01-01T00:00:00.000Z"
+                    uptime: 3600.5
+                    version: "1.0.0"
+                    checks:
+                      database:
+                        status: "healthy"
+                        responseTime: 5.2
+                      redis:
+                        status: "healthy"
+                        responseTime: 2.1
+        '503':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: "SERVICE_UNAVAILABLE"
+                  message: "Service is temporarily unavailable"
 
 components:
   schemas:
@@ -191,6 +225,61 @@ components:
           format: date-time
           description: Creation timestamp (ISO 8601)
           example: "2023-12-31T10:00:00Z"
+
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - timestamp
+        - uptime
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+          description: Overall health status
+          example: "healthy"
+        timestamp:
+          type: string
+          format: date-time
+          description: Current server timestamp
+          example: "2024-01-01T00:00:00.000Z"
+        uptime:
+          type: number
+          format: float
+          description: Server uptime in seconds
+          example: 3600.5
+        version:
+          type: string
+          description: API version
+          example: "1.0.0"
+        checks:
+          type: object
+          description: Health check results for dependencies
+          properties:
+            database:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [healthy, unhealthy]
+                  example: "healthy"
+                responseTime:
+                  type: number
+                  format: float
+                  description: Response time in milliseconds
+                  example: 5.2
+            redis:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [healthy, unhealthy]
+                  example: "healthy"
+                responseTime:
+                  type: number
+                  format: float
+                  description: Response time in milliseconds
+                  example: 2.1
 
     ErrorResponse:
       type: object
@@ -278,3 +367,5 @@ security:
 tags:
   - name: URLs
     description: URL shortening operations
+  - name: Health
+    description: Health check operations

@@ -1,13 +1,13 @@
 # Quick Start Guide - Tạo Link Rút Gọn
 
 **Feature**: 01-url-shortening  
-**Date**: 2023-12-31
+**Date**: 2024-01-04
 
 ## Prerequisites
 
 - Node.js 18+ 
 - Docker & Docker Compose
-- pnpm (recommended) or npm
+- npm or yarn
 
 ## Setup Instructions
 
@@ -16,7 +16,7 @@
 ```bash
 git clone <repository-url>
 cd short-link-agentic
-pnpm install
+npm install
 ```
 
 ### 2. Environment Setup
@@ -29,32 +29,25 @@ cp .env.example .env.local
 Required environment variables:
 ```env
 # Database
-DATABASE_URL="postgresql://user:password@localhost:5432/shortlink"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/shortlink"
 REDIS_URL="redis://localhost:6379"
 
 # Application
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 DOMAIN_NAME="localhost:3000"
-
-# Optional (for production)
-NEXTAUTH_SECRET="your-secret-key"
-CORS_ORIGINS="http://localhost:3000"
 ```
 
 ### 3. Start Services
 
 ```bash
 # Start PostgreSQL and Redis
-docker-compose up -d
+make docker-up
 
 # Run database migrations
-pnpm drizzle-kit migrate
-
-# Seed database (optional)
-pnpm drizzle-kit seed
+make db-migrate
 
 # Start development server
-pnpm dev
+make dev
 ```
 
 ### 4. Verify Installation
@@ -78,10 +71,10 @@ Response:
 {
   "id": "clp1234567890",
   "shortCode": "abc123",
-  "shortUrl": "http://localhost:3000/abc123",
+  "shortUrl": "https://localhost:3000/abc123",
   "originalUrl": "https://www.example.com/very/long/path",
   "customAlias": null,
-  "createdAt": "2023-12-31T10:00:00Z"
+  "createdAt": "2024-01-04T10:00:00Z"
 }
 ```
 
@@ -102,6 +95,12 @@ curl -X POST http://localhost:3000/api/urls \
 curl http://localhost:3000/api/urls/my-link/exists
 ```
 
+### Health Check
+
+```bash
+curl http://localhost:3000/api/health
+```
+
 ## Development Workflow
 
 ### Project Structure
@@ -109,14 +108,20 @@ curl http://localhost:3000/api/urls/my-link/exists
 ```
 ├── app/                 # Next.js App Router
 │   ├── api/urls/       # API endpoints
+│   ├── api/health/     # Health check endpoint
 │   ├── page.tsx        # Home page
-│   └── short/[code]/   # URL preview page
+│   ├── not-found.tsx   # 404 page
+│   └── error.tsx       # 500 error page
 ├── lib/                # Utilities
+│   ├── db/            # Database connection
+│   ├── services/      # Business logic
+│   ├── validators.ts  # Input validation
+│   └── analytics.ts   # Analytics foundation
 ├── components/         # React components
 ├── drizzle/            # Database schema and migrations
 │   ├── schema.ts       # Table definitions
 │   └── migrations/     # Generated migrations
-└── tests/             # Test files
+└── docs/api/           # API documentation
 ```
 
 ### Creating a New Feature
@@ -134,58 +139,48 @@ export const newFeature = pgTable('new_feature', {
 
 2. Generate migration:
 ```bash
-pnpm drizzle-kit generate
+make db-generate
 ```
 
 3. Run migration:
 ```bash
-pnpm drizzle-kit migrate
+make db-migrate
 ```
 
-3. Create API route:
+4. Create API route:
 ```typescript
 // app/api/new-feature/route.ts
-import { createRouteHandler } from '@/lib/api'
+import { NextRequest, NextResponse } from 'next/server'
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   // Implementation
 }
-```
-
-4. Add tests:
-```typescript
-// tests/api/new-feature.test.ts
-import { POST } from '@/app/api/new-feature/route'
-
-test('creates new feature', async () => {
-  // Test implementation
-})
 ```
 
 ### Testing
 
 ```bash
 # Run all tests
-pnpm test
+npm test
 
 # Run with coverage
-pnpm test --coverage
+npm run test:coverage
 
 # E2E tests
-pnpm test:e2e
+npm run test:e2e
 ```
 
 ### Database Operations
 
 ```bash
 # Reset database
-pnpm drizzle-kit drop
+make db-drop
 
 # View database in Drizzle Studio
-pnpm drizzle-kit studio
+npm run db:studio
 
 # Generate types from schema
-pnpm drizzle-kit generate
+make db-generate
 ```
 
 ## Common Tasks
@@ -196,7 +191,7 @@ pnpm drizzle-kit generate
 ```typescript
 import { z } from 'zod'
 
-export constcreateUrlSchema = z.object({
+export const createUrlSchema = z.object({
   originalUrl: z.string().url().max(2048),
   customAlias: z.string()
     .regex(/^[a-zA-Z0-9_-]{3,20}$/)
@@ -209,21 +204,18 @@ export constcreateUrlSchema = z.object({
 ### Adding a New API Endpoint
 
 1. Create route file: `app/api/new-endpoint/route.ts`
-2. Add OpenAPI spec: `contracts/api.yaml`
+2. Add OpenAPI spec: `specs/01-url-shortening/contracts/api.yaml`
 3. Add tests: `tests/api/new-endpoint.test.ts`
-4. Update documentation: `docs/api/new-endpoint.md`
+4. Update documentation: `docs/api/README.md`
 
 ### Performance Monitoring
 
 ```bash
 # View Redis stats
-redis-cli info stats
+docker compose exec redis redis-cli info stats
 
-# Database queries
-pnpm prisma db pull --print
-
-# Application metrics
-curl http://localhost:3000/api/metrics
+# Health check
+curl http://localhost:3000/api/health
 ```
 
 ## Troubleshooting
@@ -233,38 +225,38 @@ curl http://localhost:3000/api/metrics
 1. **Database connection failed**
    - Check PostgreSQL is running: `docker ps`
    - Verify DATABASE_URL format
-   - Check network: `docker-compose logs`
+   - Check network: `docker compose logs`
 
 2. **Redis not working**
-   - Verify Redis: `redis-cli ping`
+   - Verify Redis: `docker compose exec redis redis-cli ping`
    - Check REDIS_URL
-   - Clear cache: `redis-cli flushall`
+   - Clear cache: `docker compose exec redis redis-cli flushall`
 
 3. **Build errors**
    - Clear node_modules: `rm -rf .next node_modules`
-   - Reinstall: `pnpm install`
+   - Reinstall: `npm install`
    - Check Node.js version: `node --version`
 
 ### Debug Mode
 
 Enable debug logging:
 ```bash
-DEBUG=* pnpm dev
+DEBUG=* npm run dev
 ```
 
 ### Performance Tips
 
-1. Enable Redis caching
-2. Use database indexes
-3. Implement rate limiting
-4. Monitor with built-in metrics
+1. Redis caching is enabled by default
+2. Database indexes are configured on shortCode and customAlias
+3. Rate limiting is implemented (10 requests/minute)
+4. Monitor with `/api/health` endpoint
 
 ## Production Deployment
 
 ### Docker Build
 
 ```bash
-docker build -t short-link .
+docker build -f docker/Dockerfile -t short-link .
 docker run -p 3000:3000 short-link
 ```
 
@@ -273,18 +265,26 @@ docker run -p 3000:3000 short-link
 Production requires:
 - `DATABASE_URL` (PostgreSQL)
 - `REDIS_URL` (Redis)
-- `NEXTAUTH_SECRET` (security)
 - `DOMAIN_NAME` (your domain)
+- `ALLOWED_ORIGINS` (comma-separated list of allowed origins)
+
+### Security Features
+
+- CORS configuration
+- Security headers (CSP, XSS Protection, etc.)
+- Input sanitization and validation
+- Rate limiting
+- HTTPS enforcement in production
 
 ### Monitoring
 
 - Health check: `/api/health`
-- Metrics: `/api/metrics`
-- Logs: Use structured logging
+- Logs: Structured logging with winston
+- Error tracking: Custom error pages
 
 ## Next Steps
 
-1. Implement analytics tracking (feature 02)
+1. Implement analytics dashboard (feature 03)
 2. Add authentication (future)
 3. Set up CI/CD pipeline
 4. Configure monitoring dashboard
@@ -293,7 +293,7 @@ Production requires:
 ## Resources
 
 - [Next.js Documentation](https://nextjs.org/docs)
-- [Prisma Docs](https://www.prisma.io/docs)
+- [Drizzle ORM Docs](https://orm.drizzle.team)
 - [Redis Guide](https://redis.io/docs)
 - [Tailwind CSS](https://tailwindcss.com/docs)
 - [OpenAPI Spec](./contracts/api.yaml)
