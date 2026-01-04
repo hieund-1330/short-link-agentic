@@ -3,8 +3,10 @@ import {
   index,
   integer,
   pgTable,
+  serial,
   text,
-  timestamp
+  timestamp,
+  varchar
 } from 'drizzle-orm/pg-core'
 
 export const shortUrls = pgTable(
@@ -34,3 +36,60 @@ export const shortUrls = pgTable(
 // TypeScript types inferred from schema
 export type ShortURL = typeof shortUrls.$inferSelect
 export type NewShortURL = typeof shortUrls.$inferInsert
+
+// ClickLog table for analytics
+export const clickLog = pgTable('click_log', {
+  id: serial('id').primaryKey(),
+  shortCode: varchar('short_code', { length: 10 }).notNull(),
+  originalUrl: text('original_url').notNull(),
+  
+  // Timestamp information
+  clickedAt: timestamp('clicked_at', { withTimezone: true }).defaultNow().notNull(),
+  
+  // Request metadata
+  ipAddress: varchar('ip_address', { length: 45 }), // IPv6 compatible
+  userAgent: text('user_agent'),
+  referer: text('referer'),
+  country: varchar('country', { length: 2 }), // ISO 3166-1 alpha-2
+  city: varchar('city', { length: 100 }),
+  
+  // Device information (extracted from user agent)
+  deviceType: varchar('device_type', { length: 20 }), // mobile, desktop, tablet
+  browser: varchar('browser', { length: 50 }),
+  os: varchar('os', { length: 50 }),
+  
+  // Performance metrics
+  redirectTime: integer('redirect_time'), // Time in milliseconds
+}, (table) => ({
+  // Indexes for performance
+  shortCodeIdx: index('idx_click_log_short_code').on(table.shortCode),
+  clickedAtIdx: index('idx_click_log_clicked_at').on(table.clickedAt),
+  shortCodeDateIdx: index('idx_click_log_code_date').on(table.shortCode, table.clickedAt),
+}))
+
+// RedirectStats table for aggregated statistics
+export const redirectStats = pgTable('redirect_stats', {
+  id: serial('id').primaryKey(),
+  shortCode: varchar('short_code', { length: 10 }).notNull().unique(),
+  
+  // Total counters
+  totalClicks: integer('total_clicks').default(0).notNull(),
+  uniqueClicks: integer('unique_clicks').default(0).notNull(),
+  
+  // Time-based counters
+  todayClicks: integer('today_clicks').default(0).notNull(),
+  weekClicks: integer('week_clicks').default(0).notNull(),
+  monthClicks: integer('month_clicks').default(0).notNull(),
+  
+  // Last updated
+  lastClickedAt: timestamp('last_clicked_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  shortCodeIdx: index('idx_redirect_stats_short_code').on(table.shortCode),
+}))
+
+// TypeScript types for analytics tables
+export type ClickLog = typeof clickLog.$inferSelect
+export type NewClickLog = typeof clickLog.$inferInsert
+export type RedirectStats = typeof redirectStats.$inferSelect
+export type NewRedirectStats = typeof redirectStats.$inferInsert

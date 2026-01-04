@@ -35,6 +35,10 @@ paths:
               description: Time taken to process redirect in milliseconds
               schema:
                 type: integer
+            X-Cache-Hit:
+              description: Whether the URL was served from cache
+              schema:
+                type: boolean
         '404':
           description: Short URL not found
           content:
@@ -65,6 +69,31 @@ paths:
                     <p>This short URL has been disabled or has expired.</p>
                   </body>
                 </html>
+        '429':
+          description: Rate limit exceeded
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+            X-RateLimit-Limit:
+              description: Request limit per window
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              description: Remaining requests in window
+              schema:
+                type: integer
+            X-RateLimit-Reset:
+              description: Time when rate limit resets
+              schema:
+                type: string
+                format: date-time
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Too Many Requests"
         '500':
           description: Internal server error
           content:
@@ -77,7 +106,7 @@ paths:
       summary: Get redirect statistics
       description: |
         Retrieves analytics statistics for a specific short URL.
-        This is an internal API for future analytics dashboard.
+        This endpoint provides click analytics and aggregated statistics.
       operationId: getRedirectStats
       parameters:
         - name: shortCode
@@ -93,8 +122,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RedirectStats'
+        '400':
+          description: Invalid short code format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
           description: Short URL not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
           content:
             application/json:
               schema:
