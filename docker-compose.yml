@@ -14,7 +14,7 @@ services:
         - NODE_ENV=development
     ports:
       - "3000:3000"
-    command: npm run dev
+    command: yarn dev
     environment:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/shortlink
@@ -53,7 +53,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    command: pnpm drizzle-kit studio
+    command: yarn drizzle-kit studio
     ports:
       - "3001:3000"
     environment:

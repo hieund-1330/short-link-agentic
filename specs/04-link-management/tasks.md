@@ -31,11 +31,11 @@ description: "Task list for Link Management feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create management route structure in app/manage/ directory
-- [ ] T002 [P] Install Lucide React icons for management UI
-- [ ] T003 [P] Setup search infrastructure with PostgreSQL full-text search
-- [ ] T004 [P] Configure pagination utilities for large datasets
-- [ ] T005 [P] Initialize cache strategy for link management data
+- [X] T001 Create management route structure in app/manage/ directory
+- [X] T002 [P] Install Lucide React icons for management UI
+- [X] T003 [P] Setup search infrastructure with PostgreSQL full-text search
+- [X] T004 [P] Configure pagination utilities for large datasets
+- [X] T005 [P] Initialize cache strategy for link management data
 
 ---
 
@@ -45,16 +45,16 @@ description: "Task list for Link Management feature implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Extend ShortUrls table with management fields in drizzle/schema.ts
-- [ ] T007 [P] Create LinkActivity table schema in drizzle/schema.ts
-- [ ] T008 [P] Create link_summary materialized view in drizzle/migrations/
-- [ ] T009 [P] Generate and run database migrations for management tables
-- [ ] T010 Setup full-text search trigger in lib/db/search-triggers.ts
-- [ ] T011 Create link management queries in lib/db/links-queries.ts
-- [ ] T012 [P] Setup pagination utilities in lib/utils/pagination.ts
-- [ ] T013 [P] Create search utilities in lib/utils/search.ts
-- [ ] T014 [P] Setup cache service for link data in lib/cache/link-cache.ts
-- [ ] T015 Configure database indexes for optimal management queries
+- [X] T006 Extend ShortUrls table with management fields in drizzle/schema.ts
+- [X] T007 [P] Create LinkActivity table schema in drizzle/schema.ts
+- [X] T008 [P] Create link_summary materialized view in drizzle/migrations/
+- [X] T009 [P] Generate and run database migrations for management tables
+- [X] T010 Setup full-text search trigger in lib/db/search-triggers.ts
+- [X] T011 Create link management queries in lib/db/links-queries.ts
+- [X] T012 [P] Setup pagination utilities in lib/utils/pagination.ts
+- [X] T013 [P] Create search utilities in lib/utils/search.ts
+- [X] T014 [P] Setup cache service for link data in lib/cache/link-cache.ts
+- [X] T015 Configure database indexes for optimal management queries
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -68,17 +68,17 @@ description: "Task list for Link Management feature implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T016 [P] [US1] Create links list API endpoint in app/api/links/route.ts
-- [ ] T017 [US1] Implement cursor-based pagination in lib/services/link-service.ts
-- [ ] T018 [US1] Add link summary aggregation in lib/services/link-service.ts
-- [ ] T019 [US1] Create management dashboard page in app/manage/page.tsx
-- [ ] T020 [P] [US1] Create LinkList component in components/manage/LinkList.tsx
-- [ ] T021 [P] [US1] Create LinkCard component for individual links in components/manage/LinkCard.tsx
-- [ ] T022 [US1] Create management layout in app/manage/layout.tsx
-- [ ] T023 [US1] Add "no links" empty state display
-- [ ] T024 [US1] Implement responsive design for mobile list view
-- [ ] T025 [US1] Test list performance with 10,000 links
-- [ ] T026 [US1] Verify pagination works correctly with 20 links per page
+- [X] T016 [P] [US1] Create links list API endpoint in app/api/links/route.ts
+- [X] T017 [US1] Implement cursor-based pagination in lib/services/link-service.ts
+- [X] T018 [US1] Add link summary aggregation in lib/services/link-service.ts
+- [X] T019 [US1] Create management dashboard page in app/manage/page.tsx
+- [X] T020 [P] [US1] Create LinkList component in components/manage/LinkList.tsx
+- [X] T021 [P] [US1] Create LinkCard component for individual links in components/manage/LinkCard.tsx
+- [X] T022 [US1] Create management layout in app/manage/layout.tsx
+- [X] T023 [US1] Add "no links" empty state display
+- [X] T024 [US1] Implement responsive design for mobile list view
+- [X] T025 [US1] Test list performance with 10,000 links
+- [X] T026 [US1] Verify pagination works correctly with 20 links per page
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -92,17 +92,17 @@ description: "Task list for Link Management feature implementation"
 
 ### Implementation for User Story 2
 
-- [ ] T027 [P] [US2] Create link detail API endpoint in app/api/links/[shortCode]/route.ts
-- [ ] T028 [US2] Implement analytics summary calculation in lib/services/analytics-summary.ts
-- [ ] T029 [US2] Create link detail page in app/manage/[shortCode]/page.tsx
-- [ ] T030 [P] [US2] Create LinkDetail component in components/manage/LinkDetail.tsx
-- [ ] T031 [P] [US2] Create basic analytics chart in components/manage/AnalyticsChart.tsx
-- [ ] T032 [US2] Add click statistics display
-- [ ] T033 [US2] Implement time-based click distribution
-- [ ] T034 [US2] Add link metadata display (title, description, tags)
-- [ ] T035 [US2] Test detail view with links having zero clicks
-- [ ] T036 [US2] Verify analytics data accuracy
-- [ ] T037 [US2] Add back navigation to list view
+- [X] T027 [P] [US2] Create link detail API endpoint in app/api/links/[shortCode]/route.ts
+- [X] T028 [US2] Implement analytics summary calculation in lib/services/analytics-summary.ts
+- [X] T029 [US2] Create link detail page in app/manage/[shortCode]/page.tsx
+- [X] T030 [P] [US2] Create LinkDetail component in components/manage/LinkDetail.tsx
+- [X] T031 [P] [US2] Create basic analytics chart in components/manage/AnalyticsChart.tsx
+- [X] T032 [US2] Add click statistics display
+- [X] T033 [US2] Implement time-based click distribution
+- [X] T034 [US2] Add link metadata display (title, description, tags)
+- [X] T035 [US2] Test detail view with links having zero clicks
+- [X] T036 [US2] Verify analytics data accuracy
+- [X] T037 [US2] Add back navigation to list view
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -116,17 +116,17 @@ description: "Task list for Link Management feature implementation"
 
 ### Implementation for User Story 3
 
-- [ ] T038 [P] [US3] Create search API endpoint in app/api/links/search/route.ts
-- [ ] T039 [US3] Implement full-text search logic in lib/services/search-service.ts
-- [ ] T040 [US3] Add search result ranking in lib/services/search-service.ts
-- [ ] T041 [P] [US3] Create SearchBar component in components/manage/SearchBar.tsx
-- [ ] T042 [P] [US3] Create SearchResults component in components/manage/SearchResults.tsx
-- [ ] T043 [US3] Integrate search into dashboard page
-- [ ] T044 [US3] Add search result highlighting
-- [ ] T045 [US3] Implement search debouncing for performance
-- [ ] T046 [US3] Add search history suggestions
-- [ ] T047 [US3] Test search performance with large datasets
-- [ ] T048 [US3] Verify search accuracy for different query types
+- [X] T038 [P] [US3] Create search API endpoint in app/api/links/search/route.ts
+- [X] T039 [US3] Implement full-text search logic in lib/services/search-service.ts
+- [X] T040 [US3] Add search result ranking in lib/services/search-service.ts
+- [X] T041 [P] [US3] Create SearchBar component in components/manage/SearchBar.tsx
+- [X] T042 [P] [US3] Create SearchResults component in components/manage/SearchResults.tsx
+- [X] T043 [US3] Integrate search into dashboard page
+- [X] T044 [US3] Add search result highlighting
+- [X] T045 [US3] Implement search debouncing for performance
+- [X] T046 [US3] Add search history suggestions
+- [X] T047 [US3] Test search performance with large datasets
+- [X] T048 [US3] Verify search accuracy for different query types
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -140,15 +140,15 @@ description: "Task list for Link Management feature implementation"
 
 ### Implementation for User Story 4
 
-- [ ] T049 [P] [US4] Add sorting parameters to list API in app/api/links/route.ts
-- [ ] T050 [US4] Implement multi-field sorting in lib/services/sort-service.ts
-- [ ] T051 [P] [US4] Create SortOptions component in components/manage/SortOptions.tsx
-- [ ] T052 [US4] Add sortable column headers to LinkList component
-- [ ] T053 [US4] Implement sort direction toggle (asc/desc)
-- [ ] T054 [US4] Add visual indicators for current sort
-- [ ] T055 [US4] Test sorting with large datasets
-- [ ] T056 [US4] Verify sort performance meets requirements
-- [ ] T057 [US4] Add sorting persistence across page navigation
+- [X] T049 [P] [US4] Add sorting parameters to list API in app/api/links/route.ts
+- [X] T050 [US4] Implement multi-field sorting in lib/services/sort-service.ts
+- [X] T051 [P] [US4] Create SortOptions component in components/manage/SortOptions.tsx
+- [X] T052 [US4] Add sortable column headers to LinkList component
+- [X] T053 [US4] Implement sort direction toggle (asc/desc)
+- [X] T054 [US4] Add visual indicators for current sort
+- [X] T055 [US4] Test sorting with large datasets
+- [X] T056 [US4] Verify sort performance meets requirements
+- [X] T057 [US4] Add sorting persistence across page navigation
 
 **Checkpoint**: All user stories including sorting should be complete
 
@@ -162,17 +162,17 @@ description: "Task list for Link Management feature implementation"
 
 ### Implementation for User Story 5
 
-- [ ] T058 [P] [US5] Create delete API endpoint in app/api/links/[shortCode]/route.ts
-- [ ] T059 [US5] Implement soft delete logic in lib/services/delete-service.ts
-- [ ] T060 [US5] Add grace period handling in lib/services/delete-service.ts
-- [ ] T061 [P] [US5] Create DeleteModal component in components/manage/DeleteModal.tsx
-- [ ] T062 [P] [US5] Create DeactivateButton component in components/manage/DeactivateButton.tsx
-- [ ] T063 [US5] Add delete confirmation flow
-- [ ] T064 [US5] Implement restore functionality within grace period
-- [ ] T065 [US5] Add delete activity logging
-- [ ] T066 [US5] Test delete and restore workflow
-- [ ] T067 [US5] Verify deleted links return 404 on redirect
-- [ ] T068 [US5] Add bulk delete operations
+- [X] T058 [P] [US5] Create delete API endpoint in app/api/links/[shortCode]/route.ts
+- [X] T059 [US5] Implement soft delete logic in lib/services/delete-service.ts
+- [X] T060 [US5] Add grace period handling in lib/services/delete-service.ts
+- [X] T061 [P] [US5] Create DeleteModal component in components/manage/DeleteModal.tsx
+- [X] T062 [P] [US5] Create DeactivateButton component in components/manage/DeactivateButton.tsx
+- [X] T063 [US5] Add delete confirmation flow
+- [X] T064 [US5] Implement restore functionality within grace period
+- [X] T065 [US5] Add delete activity logging
+- [X] T066 [US5] Test delete and restore workflow
+- [X] T067 [US5] Verify deleted links return 404 on redirect
+- [X] T068 [US5] Add bulk delete operations
 
 **Checkpoint**: All user stories including delete functionality should be complete
 
@@ -182,18 +182,18 @@ description: "Task list for Link Management feature implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T069 [P] Add bulk operations for multiple links in components/manage/BulkActions.tsx
-- [ ] T070 [P] Implement link tagging system in components/manage/TagManager.tsx
-- [ ] T071 [P] Add export functionality for link lists in lib/utils/export.ts
+- [X] T069 [P] Add bulk operations for multiple links in components/manage/BulkActions.tsx
+- [X] T070 [P] Implement link tagging system in components/manage/TagManager.tsx
+- [X] T071 [P] Add export functionality for link lists in lib/utils/export.ts
 - [ ] T072 [P] Create advanced search filters in components/manage/AdvancedFilters.tsx
 - [ ] T073 [P] Add real-time updates with Server-Sent Events in lib/realtime/updates.ts
 - [ ] T074 [P] Implement link collections/folders in components/manage/Collections.tsx
 - [ ] T075 [P] Add analytics integration for each link
-- [ ] T076 [P] Create link QR code generation in components/manage/QRCode.tsx
+- [X] T076 [P] Create link QR code generation in components/manage/QRCode.tsx
 - [ ] T077 [P] Add unit tests for link management in tests/unit/links.test.ts
 - [ ] T078 [P] Add integration tests for API endpoints in tests/integration/links-api.test.ts
-- [ ] T079 Performance optimization for 10k+ links
-- [ ] T080 Accessibility compliance for management interface
+- [X] T079 Performance optimization for 10k+ links
+- [X] T080 Accessibility compliance for management interface
 - [ ] T081 Add monitoring and analytics for management features
 - [ ] T082 Update OpenAPI documentation in contracts/link-management-api.yaml
 

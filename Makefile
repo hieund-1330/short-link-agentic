@@ -16,28 +16,28 @@ help:
 
 # Development
 dev:
-	npm run dev
+	yarn dev
 
 # Build
 build:
-	npm run build
+	yarn build
 
 # Testing
 test:
-	npm run test
+	yarn test
 
 test-watch:
-	npm run test:watch
+	yarn test:watch
 
 test-coverage:
-	npm run test:coverage
+	yarn test:coverage
 
 # Code quality
 lint:
-	npm run lint
+	yarn lint
 
 format:
-	npm run format
+	yarn format
 
 # Cleanup
 clean:
@@ -50,29 +50,36 @@ docker-up:
 docker-down:
 	USER=$$(id -u):$$(id -g) docker compose down
 
+docker-restart: docker-down docker-up
+
 docker-logs:
 	USER=$$(id -u):$$(id -g) docker compose logs -f
 
 # Database commands
 db-migrate:
-	USER=$$(id -u):$$(id -g) docker compose exec app npm run db:migrate
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn db:migrate
 
 db-generate:
-	USER=$$(id -u):$$(id -g) docker compose exec app npm run db:generate
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn db:generate
 
 db-studio:
-	USER=$$(id -u):$$(id -g) docker compose exec app npm run db:studio
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn db:studio
 
 db-seed:
-	USER=$$(id -u):$$(id -g) docker compose exec app npm run db:seed
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn db:seed
 
 # Install dependencies
 install:
-	USER=$$(id -u):$$(id -g) docker compose exec app npm install
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn install
 
-# Install with pnpm
-install-pnpm:
-	USER=$$(id -u):$$(id -g) docker compose exec app pnpm install
+# Install with yarn
+install-yarn:
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn install
+
+# Sync dependencies between host and container
+sync-deps:
+	yarn install
+	USER=$$(id -u):$$(id -g) docker compose exec app yarn install
 
 # Production deployment
 deploy-build:
