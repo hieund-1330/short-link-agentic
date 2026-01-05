@@ -71,8 +71,8 @@ export class LinkCache {
   async invalidateLinkCaches(shortCode?: string): Promise<void> {
     const patterns = [
       'links:list:*',
-      'search:*',
-      'link:*' // Add this to invalidate link detail caches
+      'list:*', // Add this pattern to match LinkService cache keys
+      'search:*'
     ]
 
     if (shortCode) {

@@ -3,7 +3,7 @@ import { analyticsLogger, ClickEventData } from '@/lib/analytics/logger'
 import { metadataExtractor } from '@/lib/analytics/metadata'
 import { db } from '@/lib/db'
 import { logger } from '@/lib/logger'
-import { eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm/sql'
 import { cacheService } from './cache-service'
 
 export interface RedirectRequest {
@@ -31,6 +31,7 @@ export class RedirectService {
     const startTime = Date.now()
     
     try {
+      console.log('hieu1', shortCode);
       // Step 1: Check cache first
       const cachedUrl = await cacheService.getCachedUrl(shortCode)
       
@@ -51,7 +52,8 @@ export class RedirectService {
       const result = await db
         .select({
           originalUrl: shortUrls.originalUrl,
-          isActive: shortUrls.isActive
+          isActive: shortUrls.isActive,
+          deletedAt: shortUrls.deletedAt
         })
         .from(shortUrls)
         .where(eq(shortUrls.shortCode, shortCode))
@@ -65,8 +67,17 @@ export class RedirectService {
         }
       }
       
-      const { originalUrl, isActive } = result[0]
+      const { originalUrl, isActive, deletedAt } = result[0]
       const redirectTime = Date.now() - startTime
+      
+      // Check if link is deleted
+      if (deletedAt) {
+        return {
+          found: false,
+          isActive: false,
+          redirectTime
+        }
+      }
       
       // Step 3: Cache the result for future requests
       if (isActive) {

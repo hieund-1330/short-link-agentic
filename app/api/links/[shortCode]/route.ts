@@ -72,8 +72,9 @@ export async function PUT(
     const updateData = updateSchema.parse(body)
     
     // Convert expiresAt to Date if provided
+    const processedUpdateData: any = { ...updateData }
     if (updateData.expiresAt) {
-      updateData.expiresAt = new Date(updateData.expiresAt) as any
+      processedUpdateData.expiresAt = new Date(updateData.expiresAt)
     }
     
     // Get client metadata for activity logging
@@ -82,7 +83,7 @@ export async function PUT(
       userAgent: request.headers.get('user-agent') || undefined
     }
     
-    const updatedLink = await LinkService.updateLink(shortCode, updateData, metadata)
+    const updatedLink = await LinkService.updateLink(shortCode, processedUpdateData, metadata)
     
     if (!updatedLink) {
       return NextResponse.json(
@@ -136,7 +137,7 @@ export async function DELETE(
       userAgent: request.headers.get('user-agent') || undefined
     }
     
-    const result = await LinkService.deleteLink(shortCode, metadata)
+    const result = await LinkService.deleteLinkByShortCode(shortCode, metadata)
     
     return NextResponse.json(result)
   } catch (error) {

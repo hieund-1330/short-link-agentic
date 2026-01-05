@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       shortCode,
       originalUrl: validatedData.originalUrl,
       customAlias: validatedData.customAlias || null,
-    }).returning()
+    } as any).returning()
     
     // Cache the URL
     await connectRedis()
@@ -51,6 +51,11 @@ export async function POST(request: NextRequest) {
         shortCode
       )
     }
+    
+    // Invalidate link list cache to show new links
+    const { linkCache } = await import('@/lib/cache/link-cache')
+    await linkCache.invalidatePattern('links:list:*')
+    await linkCache.invalidatePattern('search:*')
     
     const domainName = process.env.DOMAIN_NAME || 'localhost:3000'
     const shortUrl = `https://${domainName}/${shortCode}`
