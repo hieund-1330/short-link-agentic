@@ -1,0 +1,524 @@
+openapi: 3.0.3
+info:
+  title: Analytics API
+  description: API endpoints for analytics dashboard functionality
+  version: 1.0.0
+  contact:
+    name: Short Link Agentic Project
+
+paths:
+  /api/analytics/{shortCode}:
+    get:
+      summary: Get analytics overview
+      description: |
+        Retrieves comprehensive analytics data for a specific short URL.
+        Includes total clicks, time-series data, device breakdown, and geographic distribution.
+      operationId: getAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9]{4,10}$'
+          description: The short code to analyze
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start date for analytics period (YYYY-MM-DD)
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End date for analytics period (YYYY-MM-DD)
+        - name: granularity
+          in: query
+          schema:
+            type: string
+            enum: [hour, day, week, month]
+            default: day
+          description: Time granularity for data points
+      responses:
+        '200':
+          description: Analytics data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsResponse'
+        '404':
+          description: Short URL not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid date range or parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/analytics/{shortCode}/realtime:
+    get:
+      summary: Get real-time analytics
+      description: |
+        Retrieves real-time analytics data including current active users
+        and recent click activity. Updates every 30 seconds.
+      operationId: getRealTimeAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code to analyze
+      responses:
+        '200':
+          description: Real-time data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RealTimeAnalytics'
+        '404':
+          description: Short URL not found
+
+  /api/analytics/{shortCode}/export:
+    get:
+      summary: Export analytics data
+      description: |
+        Exports detailed analytics data as CSV file. Includes individual
+        click records with timestamps and metadata.
+      operationId: exportAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code to export
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Start date for export (YYYY-MM-DD)
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          description: End date for export (YYYY-MM-DD)
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, json]
+            default: csv
+          description: Export format
+      responses:
+        '200':
+          description: Export file generated
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Content-Disposition:
+              description: File download information
+              schema:
+                type: string
+        '202':
+          description: Export job created (large datasets)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/analytics/{shortCode}/devices:
+    get:
+      summary: Get device breakdown
+      description: |
+        Retrieves detailed device analytics including browser and OS distribution.
+      operationId: getDeviceAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code to analyze
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+          description: Time period for analysis
+      responses:
+        '200':
+          description: Device analytics retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceAnalytics'
+
+  /api/analytics/{shortCode}/locations:
+    get:
+      summary: Get geographic distribution
+      description: |
+        Retrieves geographic distribution of clicks by country and city.
+      operationId: getLocationAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code to analyze
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum: [country, city]
+            default: country
+          description: Geographic detail level
+      responses:
+        '200':
+          description: Location analytics retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationAnalytics'
+
+  /api/analytics/{shortCode}/referrers:
+    get:
+      summary: Get referrer analytics
+      description: |
+        Retrieves referrer sources and traffic sources breakdown.
+      operationId: getReferrerAnalytics
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The short code to analyze
+      responses:
+        '200':
+          description: Referrer analytics retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferrerAnalytics'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred
+      required:
+        - error
+        - code
+        - timestamp
+
+    AnalyticsResponse:
+      type: object
+      properties:
+        shortCode:
+          type: string
+          description: The short code
+        originalUrl:
+          type: string
+          format: uri
+          description: The original URL
+        period:
+          type: object
+          properties:
+            startDate:
+              type: string
+              format: date
+            endDate:
+              type: string
+              format: date
+            granularity:
+              type: string
+              enum: [hour, day, week, month]
+        summary:
+          $ref: '#/components/schemas/AnalyticsSummary'
+        timeSeries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSeriesPoint'
+        deviceBreakdown:
+          $ref: '#/components/schemas/DeviceBreakdown'
+        locationBreakdown:
+          $ref: '#/components/schemas/LocationBreakdown'
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - shortCode
+        - originalUrl
+        - summary
+        - timeSeries
+
+    AnalyticsSummary:
+      type: object
+      properties:
+        totalClicks:
+          type: integer
+          description: Total number of clicks
+        uniqueClicks:
+          type: integer
+          description: Number of unique clicks
+        averageClicksPerDay:
+          type: number
+          format: float
+          description: Average clicks per day
+        peakDay:
+          type: string
+          format: date
+          description: Day with most clicks
+        peakDayClicks:
+          type: integer
+          description: Number of clicks on peak day
+
+    TimeSeriesPoint:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Time period start
+        clicks:
+          type: integer
+          description: Number of clicks in period
+        uniqueClicks:
+          type: integer
+          description: Number of unique clicks in period
+
+    DeviceBreakdown:
+      type: object
+      properties:
+        mobile:
+          type: integer
+          description: Mobile clicks
+        desktop:
+          type: integer
+          description: Desktop clicks
+        tablet:
+          type: integer
+          description: Tablet clicks
+        bot:
+          type: integer
+          description: Bot clicks
+        browsers:
+          type: object
+          additionalProperties:
+            type: integer
+          description: Clicks by browser
+
+    LocationBreakdown:
+      type: object
+      properties:
+        countries:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+                description: ISO country code
+              name:
+                type: string
+                description: Country name
+              clicks:
+                type: integer
+                description: Number of clicks
+        cities:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                description: City name
+              country:
+                type: string
+                description: Country code
+              clicks:
+                type: integer
+                description: Number of clicks
+
+    RealTimeAnalytics:
+      type: object
+      properties:
+        shortCode:
+          type: string
+        activeUsers:
+          type: integer
+          description: Currently active users (last 5 minutes)
+        recentClicks:
+          type: array
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              device:
+                type: string
+              country:
+                type: string
+        clicksLastHour:
+          type: integer
+        clicksToday:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+
+    ExportJob:
+      type: object
+      properties:
+        jobId:
+          type: string
+          format: uuid
+          description: Job identifier
+        shortCode:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        downloadUrl:
+          type: string
+          format: uri
+          description: URL to download file when ready
+        expiresAt:
+          type: string
+          format: date-time
+          description: When the file will be deleted
+        estimatedSize:
+          type: string
+          description: Estimated file size (e.g., "15.2 MB")
+
+    DeviceAnalytics:
+      type: object
+      properties:
+        summary:
+          type: object
+          properties:
+            mobile:
+              type: object
+              properties:
+                clicks: integer
+                percentage: number
+            desktop:
+              type: object
+              properties:
+                clicks: integer
+                percentage: number
+            tablet:
+              type: object
+              properties:
+                clicks: integer
+                percentage: number
+        browsers:
+          type: array
+          items:
+            type: object
+            properties:
+              name: string
+              version: string
+              clicks: integer
+              percentage: number
+        operatingSystems:
+          type: array
+          items:
+            type: object
+            properties:
+              name: string
+              version: string
+              clicks: integer
+              percentage: number
+
+    LocationAnalytics:
+      type: object
+      properties:
+        countries:
+          type: array
+          items:
+            type: object
+            properties:
+              code: string
+              name: string
+              clicks: integer
+              percentage: number
+              cities:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: string
+                    clicks: integer
+        totalCountries:
+          type: integer
+          description: Number of unique countries
+
+    ReferrerAnalytics:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              domain: string
+              type: string
+                enum: [social, search, direct, email, other]
+              clicks: integer
+              percentage: number
+        direct:
+          type: integer
+          description: Direct traffic clicks
+        search:
+          type: integer
+          description: Search engine clicks
+        social:
+          type: integer
+          description: Social media clicks
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - {} # No authentication required

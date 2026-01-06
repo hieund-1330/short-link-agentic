@@ -1,0 +1,371 @@
+openapi: 3.0.3
+info:
+  title: Short Link Agentic API
+  description: API for creating and managing short URLs
+  version: 1.0.0
+  contact:
+    name: Short Link Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://short-link.pro
+    description: Production server
+
+paths:
+  /api/urls:
+    post:
+      summary: Create a new short URL
+      operationId: createShortUrl
+      tags:
+        - URLs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUrlRequest'
+            examples:
+              basic:
+                summary: Basic URL shortening
+                value:
+                  originalUrl: "https://www.example.com/very/long/path?with=parameters"
+              withAlias:
+                summary: With custom alias
+                value:
+                  originalUrl: "https://www.example.com"
+                  customAlias: "my-link"
+      responses:
+        '201':
+          description: Short URL created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortUrlResponse'
+              examples:
+                basic:
+                  summary: Basic response
+                  value:
+                    id: "clp1234567890"
+                    shortCode: "abc123"
+                    shortUrl: "https://short.link/abc123"
+                    originalUrl: "https://www.example.com/very/long/path?with=parameters"
+                    customAlias: null
+                    createdAt: "2023-12-31T10:00:00Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/urls/{shortCode}:
+    get:
+      summary: Get URL details by short code
+      operationId: getUrlByShortCode
+      tags:
+        - URLs
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9_-]{3,20}$'
+            description: Short code or custom alias
+          example: "abc123"
+      responses:
+        '200':
+          description: URL details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortUrlResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/urls/{shortCode}/exists:
+    get:
+      summary: Check if short code exists
+      operationId: checkShortCodeExists
+      tags:
+        - URLs
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9_-]{3,20}$'
+          example: "abc123"
+      responses:
+        '200':
+          description: Check completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shortCode:
+                    type: string
+                    example: "abc123"
+                  exists:
+                    type: boolean
+                    example: true
+                  available:
+                    type: boolean
+                    example: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/health:
+    get:
+      summary: Health check endpoint
+      description: Check the health status of the service and its dependencies
+      operationId: healthCheck
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              examples:
+                healthy:
+                  summary: Service is healthy
+                  value:
+                    status: "healthy"
+                    timestamp: "2024-01-01T00:00:00.000Z"
+                    uptime: 3600.5
+                    version: "1.0.0"
+                    checks:
+                      database:
+                        status: "healthy"
+                        responseTime: 5.2
+                      redis:
+                        status: "healthy"
+                        responseTime: 2.1
+        '503':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: "SERVICE_UNAVAILABLE"
+                  message: "Service is temporarily unavailable"
+
+components:
+  schemas:
+    CreateUrlRequest:
+      type: object
+      required:
+        - originalUrl
+      properties:
+        originalUrl:
+          type: string
+          format: uri
+          maxLength: 2048
+          description: The original URL to shorten
+          example: "https://www.example.com/very/long/path"
+        customAlias:
+          type: string
+          pattern: '^[a-zA-Z0-9_-]{3,20}$'
+          description: Optional custom alias (3-20 characters)
+          example: "my-link"
+          minLength: 3
+          maxLength: 20
+
+    ShortUrlResponse:
+      type: object
+      required:
+        - id
+        - shortCode
+        - shortUrl
+        - originalUrl
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: cuid
+          description: Unique identifier
+          example: "clp1234567890"
+        shortCode:
+          type: string
+          pattern: '^[a-zA-Z0-9]{6}$'
+          description: Generated short code (6 characters)
+          example: "abc123"
+        shortUrl:
+          type: string
+          format: uri
+          description: Complete short URL
+          example: "https://short.link/abc123"
+        originalUrl:
+          type: string
+          format: uri
+          description: The original URL
+          example: "https://www.example.com/very/long/path"
+        customAlias:
+          type: string
+          nullable: true
+          pattern: '^[a-zA-Z0-9_-]{3,20}$'
+          description: Custom alias if provided
+          example: "my-link"
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp (ISO 8601)
+          example: "2023-12-31T10:00:00Z"
+
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - timestamp
+        - uptime
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+          description: Overall health status
+          example: "healthy"
+        timestamp:
+          type: string
+          format: date-time
+          description: Current server timestamp
+          example: "2024-01-01T00:00:00.000Z"
+        uptime:
+          type: number
+          format: float
+          description: Server uptime in seconds
+          example: 3600.5
+        version:
+          type: string
+          description: API version
+          example: "1.0.0"
+        checks:
+          type: object
+          description: Health check results for dependencies
+          properties:
+            database:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [healthy, unhealthy]
+                  example: "healthy"
+                responseTime:
+                  type: number
+                  format: float
+                  description: Response time in milliseconds
+                  example: 5.2
+            redis:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [healthy, unhealthy]
+                  example: "healthy"
+                responseTime:
+                  type: number
+                  format: float
+                  description: Response time in milliseconds
+                  example: 2.1
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Error code
+            message:
+              type: string
+              description: Human-readable error message
+            details:
+              type: object
+              description: Additional error details
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            invalidUrl:
+              summary: Invalid URL format
+              value:
+                error:
+                  code: "INVALID_URL"
+                  message: "The provided URL is not valid"
+            aliasTaken:
+              summary: Custom alias already taken
+              value:
+                error:
+                  code: "ALIAS_TAKEN"
+                  message: "This custom alias is already in use"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "NOT_FOUND"
+              message: "Short URL not found"
+
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "RATE_LIMITED"
+              message: "Too many requests. Please try again later."
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: "INTERNAL_ERROR"
+              message: "An unexpected error occurred"
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for protected endpoints (future use)
+
+security:
+  - {} # No security for MVP
+  - ApiKeyAuth: [] # For future authenticated endpoints
+
+tags:
+  - name: URLs
+    description: URL shortening operations
+  - name: Health
+    description: Health check operations
