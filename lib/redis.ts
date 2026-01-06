@@ -44,7 +44,7 @@ export async function disconnectRedis() {
 
 // Cache key helpers
 export const cacheKeys = {
-  url: (shortCode: string) => `url:${shortCode}`,
+  url: (shortCode: string) => `link:${shortCode}`,
   alias: (customAlias: string) => `alias:${customAlias}`,
   stats: (shortCode: string) => `stats:${shortCode}`,
   rateLimit: (ip: string) => `rate_limit:${ip}`,

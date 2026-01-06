@@ -189,7 +189,7 @@ export async function invalidateAnalyticsCache(shortCode: string): Promise<void>
   try {
     const keys = await redis.keys(`analytics:*:${shortCode}*`)
     if (keys.length > 0) {
-      await redis.del(...keys)
+      await redis.del(keys)
     }
   } catch (error) {
     console.error('Cache invalidation error:', error)

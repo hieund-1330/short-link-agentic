@@ -744,9 +744,8 @@ WHERE tablename = 'short_urls';
 2. Add search functionality
 3. Create detail view with analytics
 4. Implement soft delete with restore
-5. Add bulk operations (import/export)
-6. Set up monitoring and alerts
-7. Add advanced filtering
+5. Set up monitoring and alerts
+6. Add advanced filtering
 
 ## Related Documentation
 

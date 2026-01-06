@@ -158,9 +158,13 @@ export async function GET(
       })
       return new NextResponse('Bad Request', { status: 400 })
     }
+    // Perform the redirect with 302 status (temporary redirect) to avoid browser cache
+    const response = NextResponse.redirect(result.originalUrl!, 302)
     
-    // Perform the redirect with 301 status (permanent redirect)
-    const response = NextResponse.redirect(result.originalUrl!, 301)
+    // Add cache control headers to prevent caching
+    response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate')
+    response.headers.set('Pragma', 'no-cache')
+    response.headers.set('Expires', '0')
     
     // Add performance headers
     const totalRedirectTime = Date.now() - startTime

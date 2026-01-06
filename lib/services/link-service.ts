@@ -313,10 +313,9 @@ export class LinkService {
 
     // Invalidate relevant caches including link detail cache
     await linkCache.invalidatePattern('links:list:*');
-    await linkCache.invalidatePattern('list:*'); // Add this pattern
-    await linkCache.invalidatePattern('link:*');
-
-    // Invalidate specific link cache if we have the shortCode
+    await linkCache.invalidatePattern('list:*');
+    
+    // Invalidate specific link cache with correct key pattern
     if (linkToUpdate.length > 0) {
       await linkCache.del(`link:${linkToUpdate[0].shortCode}`);
     }
@@ -347,10 +346,9 @@ export class LinkService {
 
     // Invalidate relevant caches including link detail cache
     await linkCache.invalidatePattern('links:list:*');
-    await linkCache.invalidatePattern('list:*'); // Add this pattern
-    await linkCache.invalidatePattern('link:*');
-
-    // Invalidate specific link cache if we have the shortCode
+    await linkCache.invalidatePattern('list:*');
+    
+    // Invalidate specific link cache with correct key pattern
     if (linkToDelete.length > 0) {
       await linkCache.del(`link:${linkToDelete[0].shortCode}`);
       // Also invalidate redirect cache
@@ -413,8 +411,7 @@ export class LinkService {
 
     // Invalidate relevant caches including link detail cache
     await linkCache.invalidatePattern('links:list:*');
-    await linkCache.invalidatePattern('list:*'); // Add this pattern
-    await linkCache.invalidatePattern('link:*');
+    await linkCache.invalidatePattern('list:*');
 
     // Invalidate specific link caches
     for (const link of linksToUpdate) {
@@ -444,8 +441,7 @@ export class LinkService {
 
     // Invalidate relevant caches including link detail cache
     await linkCache.invalidatePattern('links:list:*');
-    await linkCache.invalidatePattern('list:*'); // Add this pattern
-    await linkCache.invalidatePattern('link:*');
+    await linkCache.invalidatePattern('list:*');
 
     // Invalidate specific link caches
     for (const link of linksToDelete) {

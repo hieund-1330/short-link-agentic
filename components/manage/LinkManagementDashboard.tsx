@@ -3,8 +3,8 @@
 import { Button } from '@/components/ui/button';
 import type { LinkSummary } from '@/lib/db/links-queries';
 import type { PaginationResult } from '@/lib/utils/pagination';
-import { Download, Plus, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { Download, Plus, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { LinkList } from './LinkList';
 import { SearchBar } from './SearchBar';
 import { SortOptions } from './SortOptions';
@@ -94,6 +94,37 @@ export function LinkManagementDashboard({ initialData }: LinkManagementDashboard
     setLinks((prev) => prev.filter((link) => link.id !== deletedLinkId));
   };
 
+  const refreshLinks = async () => {
+    setIsLoading(true);
+    
+    try {
+      const url = searchQuery
+        ? `/api/links/search?q=${encodeURIComponent(searchQuery)}&sort=${sortBy}&order=${sortOrder}&limit=20`
+        : `/api/links?sort=${sortBy}&order=${sortOrder}&limit=20`;
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      setLinks(data.items);
+      setNextCursor(data.nextCursor);
+      setHasMore(data.hasMore);
+    } catch (error) {
+      console.error('Refresh failed:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Refresh data when window gains focus (user might have created a link in another tab)
+  useEffect(() => {
+    const handleFocus = () => {
+      refreshLinks();
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [searchQuery, sortBy, sortOrder]);
+
   return (
     <div className="space-y-6">
       {/* Header with actions */}
@@ -104,9 +135,9 @@ export function LinkManagementDashboard({ initialData }: LinkManagementDashboard
         </div>
 
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Upload className="mr-2 h-4 w-4" />
-            Import
+          <Button variant="outline" size="sm" onClick={refreshLinks} disabled={isLoading}>
+            <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
           </Button>
           <Button variant="outline" size="sm">
             <Download className="mr-2 h-4 w-4" />

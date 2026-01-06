@@ -185,14 +185,27 @@ export class CacheService {
   /**
    * Invalidate URL cache
    */
-  static async invalidateUrl(shortCode: string): Promise<void> {
+  static async invalidateUrl(shortCode: string): Promise<{ deleted: number; success: boolean }> {
     try {
       await connectRedis()
-      await redis.del(cacheKeys.url(shortCode))
-      await redis.del(cacheKeys.stats(shortCode))
-      logger.debug('URL cache invalidated', { shortCode })
+      const urlKey = cacheKeys.url(shortCode)
+      const statsKey = cacheKeys.stats(shortCode)
+      
+      // Delete both keys and get count
+      const deletedCount = await redis.del([urlKey, statsKey])
+      
+      logger.debug('URL cache invalidated', { shortCode, deletedCount })
+      
+      return {
+        deleted: deletedCount,
+        success: true
+      }
     } catch (error) {
       logger.warn('Failed to invalidate URL cache', { shortCode, error })
+      return {
+        deleted: 0,
+        success: false
+      }
     }
   }
 

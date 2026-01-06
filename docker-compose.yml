@@ -4,17 +4,17 @@ services:
   app:
     build:
       context: .
-      dockerfile: docker/Dockerfile
-      target: deps
-      args:
-        - DATABASE_URL=postgresql://postgres:postgres@db:5432/shortlink
-        - REDIS_URL=redis://redis:6379
-        - NEXT_PUBLIC_APP_URL=http://localhost:3000
-        - DOMAIN_NAME=localhost:3000
-        - NODE_ENV=development
+      dockerfile: docker/Dockerfile.dev
+      # target: deps
+      # args:
+      #   - DATABASE_URL=postgresql://postgres:postgres@db:5432/shortlink
+      #   - REDIS_URL=redis://redis:6379
+      #   - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      #   - DOMAIN_NAME=localhost:3000
+      #   - NODE_ENV=development
     ports:
       - "3000:3000"
-    command: yarn dev
+    command: sh -c "yarn && yarn dev"
     environment:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/shortlink
@@ -27,7 +27,6 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/.next
 
   db:
     image: postgres:15-alpine

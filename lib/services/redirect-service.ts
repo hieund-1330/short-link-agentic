@@ -31,23 +31,61 @@ export class RedirectService {
     const startTime = Date.now()
     
     try {
-      console.log('hieu1', shortCode);
-      // Step 1: Check cache first
+      // Step 1: Check cache first for active status
       const cachedUrl = await cacheService.getCachedUrl(shortCode)
       
       if (cachedUrl) {
-        // Cache hit - log analytics asynchronously and return
-        this.logClickAsync(shortCode, cachedUrl, request, Date.now() - startTime)
-          .catch(error => logger.warn('Failed to log analytics', { error }))
+        console.log(`[CACHE HIT] ${shortCode} - Found in cache`)
+        // Cache hit - we need to verify if link is still active
+        // Query database to check active status
+        const activeCheck = await db
+          .select({
+            isActive: shortUrls.isActive,
+            deletedAt: shortUrls.deletedAt
+          })
+          .from(shortUrls)
+          .where(eq(shortUrls.shortCode, shortCode))
+          .limit(1)
         
-        return {
-          found: true,
-          originalUrl: cachedUrl,
-          isActive: true,
-          redirectTime: Date.now() - startTime
+        if (activeCheck.length > 0 && activeCheck[0].isActive && !activeCheck[0].deletedAt) {
+          // Link is still active - log analytics asynchronously and return
+          this.logClickAsync(shortCode, cachedUrl, request, Date.now() - startTime)
+            .catch(error => logger.warn('Failed to log analytics', { error }))
+          
+          return {
+            found: true,
+            originalUrl: cachedUrl,
+            isActive: true,
+            redirectTime: Date.now() - startTime
+          }
+        } else {
+          // Link is deactivated or deleted - invalidate cache and return inactive
+          const invalidateResult = await cacheService.invalidateUrl(shortCode);
+          
+          if (!invalidateResult.success) {
+            logger.warn('Failed to invalidate cache for deactivated link', { shortCode });
+          } else if (invalidateResult.deleted === 0) {
+            logger.debug('No cache entries to invalidate for link', { shortCode });
+          }
+          
+          if (activeCheck.length === 0 || activeCheck[0].deletedAt) {
+            return {
+              found: false,
+              isActive: false,
+              redirectTime: Date.now() - startTime
+            }
+          }
+          
+          return {
+            found: true,
+            originalUrl: cachedUrl,
+            isActive: false,
+            redirectTime: Date.now() - startTime
+          }
         }
       }
       
+      console.log(`[CACHE MISS] ${shortCode} - Querying database`)
       // Step 2: Cache miss - query database
       const result = await db
         .select({

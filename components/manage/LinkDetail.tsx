@@ -33,10 +33,10 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
     try {
       await onToggleActive(currentLink.id, !currentLink.isActive);
       // Update local state immediately for better UX
-      setCurrentLink(prev => ({
+      setCurrentLink((prev) => ({
         ...prev,
         isActive: !prev.isActive,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       }));
     } catch (error) {
       console.error('Failed to update link status:', error);
@@ -48,19 +48,21 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
 
   const formatDate = (date: Date | null) => {
     if (!date) return 'Never';
+
     return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Ho_Chi_Minh',
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
-    }).format(date);
+      minute: '2-digit',
+    }).format(new Date(date));
   };
 
   const shortUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/${currentLink.shortCode}`;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -74,22 +76,24 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
         </div>
         <div className="flex items-center gap-2">
           <Button
-            variant={currentLink.isActive ? "destructive" : "default"}
+            variant={currentLink.isActive ? 'destructive' : 'default'}
             onClick={handleToggleActive}
             disabled={isUpdating}
           >
             {isUpdating ? (
               <>
-                <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Updating...
               </>
             ) : (
-              <>
-                {currentLink.isActive ? 'Deactivate' : 'Activate'}
-              </>
+              <>{currentLink.isActive ? 'Deactivate' : 'Activate'}</>
             )}
           </Button>
-          <Button variant="outline" onClick={() => onDelete(currentLink.id)} className="text-red-600">
+          <Button
+            variant="outline"
+            onClick={() => onDelete(currentLink.id)}
+            className="text-red-600"
+          >
             Delete
           </Button>
         </div>
@@ -106,25 +110,17 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
         <CardContent className="space-y-4">
           <div>
             <label className="text-sm font-medium text-gray-700">Short URL</label>
-            <div className="flex items-center gap-2 mt-1">
+            <div className="mt-1 flex items-center gap-2">
               <input
                 type="text"
                 value={shortUrl}
                 readOnly
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md bg-gray-50"
+                className="flex-1 rounded-md border border-gray-300 bg-gray-50 px-3 py-2"
               />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => copyToClipboard(shortUrl)}
-              >
+              <Button variant="outline" size="sm" onClick={() => copyToClipboard(shortUrl)}>
                 {copied ? 'Copied!' : <Copy className="h-4 w-4" />}
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => window.open(shortUrl, '_blank')}
-              >
+              <Button variant="outline" size="sm" onClick={() => window.open(shortUrl, '_blank')}>
                 Visit
               </Button>
             </div>
@@ -132,7 +128,7 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
 
           <div>
             <label className="text-sm font-medium text-gray-700">Original URL</label>
-            <div className="mt-1 p-3 bg-gray-50 rounded-md break-all">
+            <div className="mt-1 break-all rounded-md bg-gray-50 p-3">
               <a
                 href={currentLink.originalUrl}
                 target="_blank"
@@ -165,7 +161,7 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
                 {currentLink.tags.split(',').map((tag, index) => (
                   <span
                     key={index}
-                    className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                    className="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800"
                   >
                     {tag.trim()}
                   </span>
@@ -179,10 +175,8 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
               <label className="text-sm font-medium text-gray-700">Status</label>
               <div className="mt-1">
                 <span
-                  className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                    currentLink.isActive
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
+                  className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+                    currentLink.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                   }`}
                 >
                   {currentLink.isActive ? 'Active' : 'Inactive'}
@@ -193,12 +187,12 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
               <label className="text-sm font-medium text-gray-700">Activity</label>
               <div className="mt-1">
                 <span
-                  className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                  className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
                     currentLink.activityStatus === 'active'
                       ? 'bg-green-100 text-green-800'
                       : currentLink.activityStatus === 'recent'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-gray-100 text-gray-800'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-gray-100 text-gray-800'
                   }`}
                 >
                   {currentLink.activityStatus}
@@ -209,14 +203,14 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 flex items-center gap-1">
+              <label className="flex items-center gap-1 text-sm font-medium text-gray-700">
                 <Calendar className="h-4 w-4" />
                 Created
               </label>
               <p className="mt-1 text-sm text-gray-900">{formatDate(currentLink.createdAt)}</p>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 flex items-center gap-1">
+              <label className="flex items-center gap-1 text-sm font-medium text-gray-700">
                 <Eye className="h-4 w-4" />
                 Last Clicked
               </label>
@@ -238,12 +232,10 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
               <MousePointer className="h-5 w-5" />
               Analytics Summary
             </CardTitle>
-            <CardDescription>
-              Click performance and user engagement metrics
-            </CardDescription>
+            <CardDescription>Click performance and user engagement metrics</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-4 gap-4 mb-6">
+            <div className="mb-6 grid grid-cols-4 gap-4">
               <div className="text-center">
                 <div className="text-2xl font-bold text-gray-900">
                   {currentLink.analytics.summary.totalClicks}
@@ -272,24 +264,24 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
 
             {/* Device Breakdown */}
             <div className="mb-6">
-              <h4 className="text-sm font-medium text-gray-700 mb-3 flex items-center gap-1">
+              <h4 className="mb-3 flex items-center gap-1 text-sm font-medium text-gray-700">
                 <Users className="h-4 w-4" />
                 Device Breakdown
               </h4>
               <div className="grid grid-cols-3 gap-4">
-                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                <div className="rounded-lg bg-gray-50 p-3 text-center">
                   <div className="text-lg font-semibold text-gray-900">
                     {currentLink.analytics.deviceBreakdown.mobile}
                   </div>
                   <div className="text-sm text-gray-600">Mobile</div>
                 </div>
-                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                <div className="rounded-lg bg-gray-50 p-3 text-center">
                   <div className="text-lg font-semibold text-gray-900">
                     {currentLink.analytics.deviceBreakdown.desktop}
                   </div>
                   <div className="text-sm text-gray-600">Desktop</div>
                 </div>
-                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                <div className="rounded-lg bg-gray-50 p-3 text-center">
                   <div className="text-lg font-semibold text-gray-900">
                     {currentLink.analytics.deviceBreakdown.tablet}
                   </div>
@@ -301,21 +293,21 @@ export function LinkDetail({ link, onBack, onToggleActive, onDelete }: LinkDetai
             {/* Time Series - Simple visualization */}
             {currentLink.analytics?.timeSeries && currentLink.analytics.timeSeries.length > 0 && (
               <div>
-                <h4 className="text-sm font-medium text-gray-700 mb-3">Recent Activity</h4>
+                <h4 className="mb-3 text-sm font-medium text-gray-700">Recent Activity</h4>
                 <div className="space-y-2">
                   {currentLink.analytics.timeSeries.slice(-7).map((item, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <span className="text-sm text-gray-600">{item.date}</span>
                       <div className="flex items-center gap-2">
-                        <div className="w-32 bg-gray-200 rounded-full h-2">
+                        <div className="h-2 w-32 rounded-full bg-gray-200">
                           <div
-                            className="bg-blue-600 h-2 rounded-full"
+                            className="h-2 rounded-full bg-blue-600"
                             style={{
-                              width: `${Math.min((item.clicks / Math.max(...currentLink.analytics!.timeSeries.map(d => d.clicks))) * 100, 100)}%`
+                              width: `${Math.min((item.clicks / Math.max(...currentLink.analytics!.timeSeries.map((d) => d.clicks))) * 100, 100)}%`,
                             }}
                           />
                         </div>
-                        <span className="text-sm font-medium text-gray-900 w-8 text-right">
+                        <span className="w-8 text-right text-sm font-medium text-gray-900">
                           {item.clicks}
                         </span>
                       </div>

@@ -52,7 +52,7 @@ export class LinkCache {
     try {
       const keys = await this.redis.keys(pattern)
       if (keys.length > 0) {
-        await this.redis.del(...keys)
+        await this.redis.del(keys)
       }
     } catch (error) {
       console.error('Cache invalidate pattern error:', error)
